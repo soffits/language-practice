@@ -1,4 +1,3 @@
-"""Recording one attempt: a text answer, a voice clip, or an objective set; plus feedback and errors."""
 from __future__ import annotations
 
 import json
@@ -16,7 +15,6 @@ AUDIO_SUFFIXES = {".ogg", ".oga", ".opus", ".mp3", ".m4a", ".wav", ".flac", ".aa
 
 
 def load_errors(source: str | None) -> list[dict[str, Any]]:
-    """Errors from a JSON file (`-` reads stdin): a list, or an object with an `errors` list."""
     if not source:
         return []
     text = sys.stdin.read() if source == "-" else Path(source).expanduser().read_text(encoding="utf-8")
@@ -41,7 +39,6 @@ def open_session_id(language: Language) -> str | None:
 
 
 def lesson_reference(language: Language, lesson_id: str, item_ids: list[str] | None) -> tuple[dict[str, Any], str]:
-    """The lesson and the text the learner was meant to repeat: the chosen items (default all), in lesson order."""
     lesson = tracks.find_lesson(tracks.load_tracks(language.learner.root), lesson_id)
     if lesson is None:
         raise PracticeError(f"unknown lesson '{lesson_id}'; see: practice lesson list")
@@ -117,7 +114,6 @@ def add(language: Language, *, now: datetime, session: str | None, item: str | N
 
 
 def parse_estimate(text: str | None) -> dict[str, Any] | None:
-    """An estimate is a range the assistant gives ('7-8' or '7'); it is information, never an input to points."""
     if not text:
         return None
     low, _, high = text.replace("–", "-").partition("-")
@@ -129,7 +125,6 @@ def parse_estimate(text: str | None) -> dict[str, Any] | None:
 
 def analyze(language: Language, attempt_id: str, *, now: datetime, source: Path | None = None,
             speech_json: Path | None = None, skip: bool = False) -> dict[str, Any]:
-    """Run speech-check on the attempt's audio (or import a result already made) and update metrics and sound errors."""
     attempt = language.attempt(attempt_id)
     if attempt["kind"] != "voice":
         raise PracticeError("only voice attempts can be analysed")
@@ -175,7 +170,6 @@ def analyze(language: Language, attempt_id: str, *, now: datetime, source: Path 
 
 def finish_feedback(language: Language, attempt_id: str, *, now: datetime, feedback: str | None,
                     errors: list[dict[str, Any]]) -> dict[str, Any]:
-    """Store the assistant's feedback text and errors for an attempt; errors become cards. Safe to repeat."""
     attempt = language.attempt(attempt_id)
     folder = language.attempt_dir(attempt_id)
     if feedback:

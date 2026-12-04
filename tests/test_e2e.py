@@ -1,8 +1,3 @@
-"""End to end with the real `speech-check` on a synthetic clip made with a Piper voice.
-
-Run: PRACTICE_E2E_VOICES=<dir holding en_US-amy-medium.onnx> SPEECH_CHECK_HOME=<models> pytest -m e2e
-The clip is Opus in an .ogg container, like a phone voice message. Takes a minute or two on CPU.
-"""
 import json
 import os
 import shutil

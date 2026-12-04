@@ -1,13 +1,3 @@
-"""Learning tracks are data: lesson tracks (units of short listen-and-repeat lessons) and word lists.
-
-Packaged under `data/tracks/<id>/`, overridable or extendable per learner in `<data>/tracks/<id>/`:
-
-    track.json            id, name, lang (what is learned), explain (languages the explanations are written in), kind
-    units/NN-name.json    kind "lessons": {id, title, lessons: [...]}, in file-name order
-    words.json            kind "words": {words: [...]}, in frequency order
-
-Text fields are a plain string (the same in every language) or an object keyed by language code ({"zh": ..., "en": ...}).
-"""
 from __future__ import annotations
 
 import json
@@ -23,7 +13,6 @@ DRILLS = ("hear", "say", "dictate", "pick")
 
 
 def pick(value: Any, languages: list[str]) -> str:
-    """A text field in the first of `languages` that has it; plain strings are the same everywhere."""
     if isinstance(value, dict):
         for code in languages:
             if value.get(code):
@@ -126,5 +115,4 @@ def find_lesson(tracks: dict[str, dict[str, Any]], lesson_id: str) -> dict[str, 
 
 
 def spoken(item: dict[str, Any]) -> list[str]:
-    """What is said aloud for an item: its sentence, or both words of a minimal pair."""
     return [nfc(t) for t in (item["pair"] if item.get("pair") else [item["say"]])]

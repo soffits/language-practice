@@ -55,7 +55,7 @@ def test_same_error_again_is_a_recurrence_not_a_second_card(learner_dir):
     again, new2 = deck.add(deckmod.build_from_error("en", error, later), later)
     assert (new1, new2) == (True, False)
     assert len(deck.cards) == 1 and again["occurrences"] == 2
-    assert deckmod.due_at(again) <= later  # the card is due again straight away
+    assert deckmod.due_at(again) <= later
 
 
 def test_grading_schedules_in_days_and_logs_the_review(learner_dir):
@@ -66,7 +66,7 @@ def test_grading_schedules_in_days_and_logs_the_review(learner_dir):
     card, _ = deck.add(deckmod.build_from_error("en", {"wrong": "a", "right": "b"}, now()), now())
     good = deck.grade(card["id"], "good", learner.config, now(), session="s1", answer="b")
     due = clock.parse(good["next_due"])
-    assert timedelta(days=1) < due - now() < timedelta(days=4)  # no intra-day learning steps by default
+    assert timedelta(days=1) < due - now() < timedelta(days=4)
     deck.save()
     log = read_jsonl(language.reviews_path)
     assert log[0]["rating_name"] == "good" and log[0]["session"] == "s1" and log[0]["answer"] == "b"
@@ -78,7 +78,7 @@ def test_due_means_due_by_the_end_of_the_learners_day(learner_dir):
     from language_practice.store import Learner
     deck = deckmod.Deck(Learner(learner_dir).language("en"))
     card = deckmod.build_from_error("en", {"wrong": "a", "right": "b"}, now())
-    card["fsrs"]["due"] = clock.iso(clock.parse("2026-11-18T03:00:00+00:00"))  # 22:00 New York, same local day
+    card["fsrs"]["due"] = clock.iso(clock.parse("2026-11-18T03:00:00+00:00"))
     deck.cards.append(card)
     assert len(deck.due(now(), "America/New_York")) == 1
     assert deck.due(now(), "America/New_York", include_today=False) == []

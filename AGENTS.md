@@ -17,3 +17,4 @@
 - Dependencies are pinned in `uv.lock`; `uv lock --upgrade` then run unit and e2e tests.
 
 - Foundations content is data under `src/language_practice/data/tracks/`; the licence of what a track is derived from goes in a `NOTICE.md` there (fr-core is CC BY-SA 4.0 via Lexique). Tests for tracks use made-up Mandarin and French tracks.
+- No comments in code. Names and structure explain it; keep one only when the code cannot be understood without it, or a file header must carry it (licence, tool directive, shebang). Never add a comment that restates a line, narrates a change or describes the setup.

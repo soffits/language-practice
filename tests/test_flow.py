@@ -41,10 +41,10 @@ def test_session_flow_with_points(learner_dir, run, tmp_path, fake_ledger, speec
     assert code == 0 and graded["due_remaining"] <= 1 and graded["session"] == session["id"]
     code, done = run("session", "finish", "--minutes", "15")
     assert done["status"] == "finished"
-    assert done["points"]["status"] == "earned" and done["points"]["points"] == 11  # 5 + voice 3 + essay 3
+    assert done["points"]["status"] == "earned" and done["points"]["points"] == 11
     assert done["points"]["trophies"] == ["First practice session"]
     assert fake_ledger.rows()[0]["source"] == f"practice:{session['id']}"
-    run("session", "finish", "--minutes", "15")  # second finish changes nothing
+    run("session", "finish", "--minutes", "15")
     assert len(fake_ledger.rows()) == 1
 
 
@@ -142,8 +142,8 @@ def test_failed_speech_analysis_keeps_the_attempt(learner_dir, run, tmp_path):
 
 
 def test_bad_input_gives_clear_errors(learner_dir, run, tmp_path):
-    assert run("attempt", "add", "--text", "x")[0] == 1  # no skill or task
-    assert run("attempt", "add", "--skill", "writing")[0] == 1  # no answer
+    assert run("attempt", "add", "--text", "x")[0] == 1
+    assert run("attempt", "add", "--skill", "writing")[0] == 1
     code, message = run("review", "grade", "nope=good")
     assert code == 1 and "no card" in message
     assert run("plan", "--lang", "xx")[0] == 1
@@ -151,7 +151,7 @@ def test_bad_input_gives_clear_errors(learner_dir, run, tmp_path):
 
 
 def test_chinese_learner_cards_and_word_counts(tmp_path, run):
-    run("init", "--lang", "zh-hans", "--exam", "celpip")  # exam data is language-agnostic; the text handling is what matters
+    run("init", "--lang", "zh-hans", "--exam", "celpip")
     path = tmp_path / "e.json"
     path.write_text(json.dumps([{"category": "语法.了", "wrong": "我昨天去商店", "right": "我昨天去了商店", "corrected": "我昨天去了商店。"}], ensure_ascii=False))
     _, result = run("attempt", "add", "--lang", "zh-hans", "--skill", "writing", "--text", "我昨天去商店。", "--errors", str(path))
@@ -162,7 +162,7 @@ def test_chinese_learner_cards_and_word_counts(tmp_path, run):
 
 def test_two_languages_stay_apart(learner_dir, run):
     run("init", "--lang", "fr", "--exam", "tef-canada")
-    assert run("status")[0] == 1  # ambiguous without --lang
+    assert run("status")[0] == 1
     _, fr = run("status", "--lang", "fr")
     _, en = run("status", "--lang", "en")
     assert fr["lang"] == "fr" and en["lang"] == "en"

@@ -1,4 +1,3 @@
-"""Adapter for the `speech-check` command (verbatim transcript, fluency, phone hints, pitch). Not imported as a library."""
 from __future__ import annotations
 
 import json
@@ -34,7 +33,6 @@ def _num(value: Any) -> float | None:
 
 
 def metrics(result: dict[str, Any], response_s: float | None = None) -> dict[str, float]:
-    """Numeric signals worth tracking over time, flat and stable. See docs/json.md for the list."""
     out: dict[str, float | None] = {}
     duration = _num(result.get("input", {}).get("duration_s"))
     out["duration_s"] = duration
@@ -85,7 +83,6 @@ def metrics(result: dict[str, Any], response_s: float | None = None) -> dict[str
 
 
 def repeated_patterns(result: dict[str, Any]) -> list[dict[str, Any]]:
-    """Wrong sounds that came up two or more times: the only phone-level signal trusted enough to act on."""
     pron = result.get("pronunciation") or {}
     patterns = []
     for item in pron.get("patterns", []) if pron.get("available", False) else []:
@@ -104,14 +101,11 @@ LEVELS = ("very low", "low", "medium", "high")
 
 
 def reliability(result: dict[str, Any], lang: str) -> str:
-    """How far the phone-level feedback can be trusted: `low` for languages speech-check has not calibrated, or when
-    it says so itself."""
     level = ((result.get("reliability") or {}).get("pronunciation") or {}).get("level", "low")
     return "low" if lang.split("-")[0] not in CALIBRATED_LANGUAGES or level in ("low", "very low") else level
 
 
 def repeat_feedback(result: dict[str, Any], lang: str) -> dict[str, Any] | None:
-    """Read-aloud result boiled down for a beginner repeating a model: words matched, and per word the sounds that differ."""
     pron = result.get("pronunciation") or {}
     if not pron.get("available", False) or pron.get("mode") != "read_aloud":
         return None

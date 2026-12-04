@@ -1,4 +1,3 @@
-"""Readable text for the terminal (the JSON from every command is the stable interface)."""
 from __future__ import annotations
 
 import json

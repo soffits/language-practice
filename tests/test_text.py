@@ -5,13 +5,13 @@ from language_practice.text import (cloze_answers, cloze_back, cloze_front, coun
 def test_normalize_keeps_accents_but_not_case_or_edge_punctuation():
     assert normalize("  À la maison. ") == "à la maison"
     assert normalize("a") != normalize("à")
-    assert normalize("é") == normalize("é")  # NFC
+    assert normalize("é") == normalize("é")
 
 
 def test_count_units_words_and_cjk():
     assert count_units("I don't know well-known people.") == 5
     assert count_units("我喜欢学习英语") == 7
-    assert count_units("I like 苹果 pie") == 5  # 3 words + 2 characters
+    assert count_units("I like 苹果 pie") == 5
     assert count_units("") == 0
 
 

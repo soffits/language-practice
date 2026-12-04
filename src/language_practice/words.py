@@ -1,9 +1,3 @@
-"""Word lists and the learner's relation to them: which words became cards, which are known, and what to read next.
-
-A words track (`kind: words`) is an ordered list; the learner meets it in small daily batches that become `word` cards in
-the FSRS deck. Readings are recorded with the words they introduced, so a tutor can ask for a topic and a target set of
-words the learner has not met yet. Everything is derived from the deck and `readings.jsonl`.
-"""
 from __future__ import annotations
 
 import hashlib
@@ -77,8 +71,6 @@ def is_known(card: dict[str, Any]) -> bool:
 
 def room_for_new(language: Language, profile: dict[str, Any], track: dict[str, Any], deck: Deck, now: datetime,
                  due_total: int, due_shown: int, affordable: int) -> int:
-    """How many new words to start today: under the daily cap, under what the minutes can carry after the due cards,
-    and nothing while the due pile is already as big as a review block."""
     tz = language.learner.timezone
     met = {c["word_id"] for c in _deck_words(deck, track["track"])}
     left = sum(1 for w in track["words"] if w["id"] not in met)
@@ -88,7 +80,6 @@ def room_for_new(language: Language, profile: dict[str, Any], track: dict[str, A
 
 
 def introduce(language: Language, track: dict[str, Any], count: int, now: datetime) -> list[dict[str, Any]]:
-    """Turn the next `count` words of the list (by rank) into cards due now. Builds their audio."""
     with language.lock():
         deck = Deck(language)
         met = {c["word_id"] for c in _deck_words(deck, track["track"])}
@@ -101,7 +92,6 @@ def introduce(language: Language, track: dict[str, Any], count: int, now: dateti
 
 def add_word_card(language: Language, track: dict[str, Any] | None, word: str, gloss: Any, article: str | None,
                   example: dict[str, Any] | None, source: str, now: datetime) -> tuple[dict[str, Any], bool]:
-    """One word into the deck: from a words track (by id or spelling) or free-form (mined from a text or an error)."""
     entry = None
     if track:
         entry = next((w for w in track["words"] if w["id"] == word or normalize(w["word"]) == normalize(word)), None)
@@ -154,7 +144,6 @@ def status(language: Language, profile: dict[str, Any], track: dict[str, Any], n
 
 
 def plan_reading(language: Language, profile: dict[str, Any], track: dict[str, Any], now: datetime) -> dict[str, Any]:
-    """A topic (the interest read least recently) and the target words from the first band that is not mostly met."""
     reading = profile.get("reading") or {}
     interests = [i if isinstance(i, dict) else {"id": i, "label": i} for i in reading.get("interests", [])]
     domains = [d if isinstance(d, dict) else {"id": d, "label": d} for d in reading.get("domains", [])]

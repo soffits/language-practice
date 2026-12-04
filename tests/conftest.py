@@ -19,7 +19,6 @@ def clean_env(monkeypatch):
 
 @pytest.fixture
 def run(tmp_path, capsys):
-    """Run the CLI as a user would; returns (exit code, parsed JSON or text)."""
     def call(*argv, data=None, expect_json=True):
         args = ["--data", str(data or tmp_path / "learner"), *argv]
         if expect_json:
@@ -40,7 +39,6 @@ def learner_dir(tmp_path, run):
 
 
 def fake_speech(duration=60.0, words=120, patterns=(), long_pauses=2, fillers=3, flagged=1, warnings=()):
-    """A minimal speech-check result with the fields practice reads."""
     return {
         "schema_version": 1, "tool": {"name": "speech-check", "version": "test"},
         "input": {"file": "clip.ogg", "duration_s": duration, "language": "en", "mode": "free_speech"},
@@ -70,7 +68,6 @@ def speech_file(tmp_path):
 
 @pytest.fixture
 def fake_ledger(tmp_path):
-    """A stand-in for the points ledger command: logs every call, answers like the real JSON API, once per source."""
     script = tmp_path / "ledger.py"
     log = tmp_path / "ledger-log.jsonl"
     script.write_text(f'''import json, sys
@@ -106,7 +103,6 @@ with wave.open(out, "wb") as w:
 
 @pytest.fixture
 def fake_tts(tmp_path):
-    """A text-to-speech command that writes a short WAV whose length follows the text; one voice per language."""
     script = tmp_path / "tts.py"
     script.write_text(FAKE_TTS)
     return {"command": [sys.executable, str(script), "{out}"], "voices": {"fr": "voice-fr.onnx", "zh": "voice-zh.onnx", "en": "voice-en.onnx"},

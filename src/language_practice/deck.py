@@ -1,4 +1,3 @@
-"""The review deck: cards generated from the learner's own errors, scheduled with FSRS (py-fsrs)."""
 from __future__ import annotations
 
 import hashlib
@@ -50,7 +49,6 @@ def new_card(lang: str, kind: str, key: str, now: datetime, **fields: Any) -> di
 
 
 def build_from_error(lang: str, error: dict[str, Any], now: datetime) -> dict[str, Any] | None:
-    """One card for one error. `error["card"]` may force cloze, correction or none."""
     wrong, right = error.get("wrong") or "", error.get("right") or ""
     sentence, corrected = error.get("sentence") or "", error.get("corrected") or ""
     wanted = error.get("card", "auto")
@@ -91,8 +89,6 @@ def _audio(card: dict[str, Any], side: str, language: Any) -> dict[str, Any]:
 
 
 def present(card: dict[str, Any], with_answer: bool = True, language: Any = None, languages: list[str] | None = None) -> dict[str, Any]:
-    """The review view of a card: what to ask and what the answer is. Audio cards carry `audio` (the text and, when
-    built, the clip paths relative to the language folder); the page plays it on the side named by `audio.side`."""
     languages = languages or ["zh", "en"]
     extra: dict[str, Any] = {}
     if card["kind"] == "cloze":
@@ -151,7 +147,6 @@ class Deck:
         raise PracticeError(f"no card '{card_id}' in language '{self.language.code}'")
 
     def add(self, card: dict[str, Any], now: datetime) -> tuple[dict[str, Any], bool]:
-        """Add a card; a card with the same key is a recurrence: counted, unsuspended and made due now."""
         for existing in self.cards:
             if existing["key"] == card["key"]:
                 existing["occurrences"] = existing.get("occurrences", 1) + 1

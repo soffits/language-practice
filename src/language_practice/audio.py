@@ -1,9 +1,3 @@
-"""Example audio from a local text-to-speech command, cached by content in the language's folder.
-
-`tts` in learner.json names the command (any local TTS that reads the text on stdin and writes a WAV file) and one voice
-per language. A clip lives at `<language>/audio/<key>.<format>` where the key is a hash of voice, speed and text, so
-nothing is ever rebuilt twice and an edited sentence simply gets a new clip. Nothing here talks to a network.
-"""
 from __future__ import annotations
 
 import hashlib
@@ -37,7 +31,6 @@ def clip_name(config: dict[str, Any], lang: str, voice: str, text: str, slow: bo
 
 
 def lookup(language: Language, text: str, slow: bool = False) -> str | None:
-    """The cached clip for `text` as a path relative to the language folder, or None when it is not built."""
     config = settings(language)
     voice = voice_for(config, language.code)
     if not voice or not text:
@@ -81,7 +74,6 @@ def _synthesize(config: dict[str, Any], voice: str, text: str, slow: bool, targe
 
 
 def ensure(language: Language, wanted: Iterable[tuple[str, bool]]) -> dict[str, Any]:
-    """Build the missing clips for (text, slow) pairs. Never raises for a missing TTS: the status says what happened."""
     config = settings(language)
     voice = voice_for(config, language.code)
     pairs = list(dict.fromkeys((nfc(text).strip(), slow) for text, slow in wanted if text and text.strip()))
@@ -113,7 +105,6 @@ def ensure(language: Language, wanted: Iterable[tuple[str, bool]]) -> dict[str, 
 
 
 def resolve(language: Language, relative: str) -> Path:
-    """A clip path from a view, only ever inside the language's audio folder."""
     path = (language.dir / relative).resolve()
     if path.parent != (language.dir / "audio").resolve() or not path.is_file():
         raise PracticeError(f"no clip '{relative}'")
@@ -128,9 +119,6 @@ def _tokens(text: str) -> list[str]:
 
 
 def check(language: Language, name: str, spoken: list[str], shown: list[str], speech_config: dict[str, Any]) -> dict[str, Any]:
-    """Ear proxy for the generated clips: join them with silences, run the learner's speech recogniser on the result and
-    compare the transcript with what the clips were meant to say (also with what is shown, since a recogniser writes
-    numbers as digits). A score near 1 means the voice is recognisable; the transcript shows where it is not."""
     from difflib import SequenceMatcher
 
     from . import speech
@@ -171,7 +159,6 @@ def check(language: Language, name: str, spoken: list[str], shown: list[str], sp
 
 
 def _pcm(clip: Path, rate: int) -> bytes:
-    """A clip as raw 16-bit mono PCM at `rate` Hz (decoded with ffmpeg)."""
     done = subprocess.run(["ffmpeg", "-v", "error", "-i", str(clip), "-ar", str(rate), "-ac", "1", "-f", "s16le", "-"],
                           capture_output=True, timeout=60)
     if done.returncode != 0:
@@ -180,8 +167,6 @@ def _pcm(clip: Path, rate: int) -> bytes:
 
 
 def listen_track(language: Language, name: str, texts: list[tuple[str, ...]], rate: int = 22050) -> dict[str, Any]:
-    """One file for listen-and-repeat away from the page: each group of texts is played slow, a pause as long as the clip
-    plus a second for the learner to repeat, then at normal speed and the same pause. Needs the clips built."""
     config = settings(language)
     voice = voice_for(config, language.code)
     if not voice:

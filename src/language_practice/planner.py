@@ -1,4 +1,3 @@
-"""What to do today: due cards, the weakest component, the time available. Pure function of the learner's files."""
 from __future__ import annotations
 
 import math
@@ -16,7 +15,6 @@ UNKNOWN_LEVEL_GAP = 1.5
 
 
 def current_step(profile: dict[str, Any]) -> float | None:
-    """The first step (e.g. CLB 9, then 10, then 11) not yet reached in every skill; the target when no steps are set."""
     steps = sorted(profile.get("steps") or ([profile["target"]] if profile.get("target") else []))
     levels = [v for v in (profile.get("levels") or {}).values() if isinstance(v, (int, float))]
     if not steps:
@@ -67,7 +65,6 @@ def skill_priorities(language: Language, profile: dict[str, Any], skills: list[s
 
 
 def pick_task(tasks: list[dict[str, Any]], skill: str, attempts: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Tasks of a skill, least recently practised first (never-practised in format order)."""
     last = {a["task"]: a["created"] for a in attempts if a.get("task")}
     mine = [t for t in tasks if t["skill"] == skill]
     return sorted(mine, key=lambda t: (last.get(t["id"], ""), mine.index(t)))
@@ -83,7 +80,6 @@ def item_from_task(task: dict[str, Any], variant: str, why: str, number: int) ->
 
 def review_item(language: Language, profile: dict[str, Any], deck: Deck, due: list[dict[str, Any]], now: datetime,
                 budget_minutes: float, words_track: dict[str, Any] | None) -> dict[str, Any] | None:
-    """Cards due plus, when a word list is set, the day's new words; together they fit a share of the minutes."""
     affordable = max(1, int(budget_minutes * 60 // REVIEW_SECONDS_PER_CARD))
     shown = min(len(due), profile["review_cap"], affordable)
     new = wordsmod.room_for_new(language, profile, words_track, deck, now, len(due), shown, affordable) if words_track else 0

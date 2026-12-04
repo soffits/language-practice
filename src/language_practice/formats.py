@@ -1,4 +1,3 @@
-"""Exam task formats are data: packaged JSON files, overridable per learner in `<data>/formats/`."""
 from __future__ import annotations
 
 import json

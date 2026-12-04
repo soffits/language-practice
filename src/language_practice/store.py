@@ -1,4 +1,3 @@
-"""Plain-file storage: one folder per learner, one subfolder per language. See docs/data-layout.md."""
 from __future__ import annotations
 
 import copy
@@ -67,7 +66,7 @@ DEFAULT_PROFILE: dict[str, Any] = {
 
 
 class PracticeError(Exception):
-    """A problem the person at the keyboard can fix; the CLI prints it without a traceback."""
+    pass
 
 
 def merged(defaults: dict[str, Any], override: dict[str, Any]) -> dict[str, Any]:
@@ -140,7 +139,6 @@ def set_dotted(target: dict[str, Any], dotted: str, value: Any) -> None:
 
 
 class Language:
-    """One language of one learner: profile, deck, error log, sessions and attempts."""
 
     def __init__(self, learner: "Learner", code: str) -> None:
         self.learner = learner
@@ -179,7 +177,6 @@ class Language:
 
     @contextmanager
     def lock(self) -> Iterator[None]:
-        """Exclusive lock on this language's files; re-entrant within the process."""
         if self._handle is not None:
             self._depth += 1
             try:
@@ -199,7 +196,6 @@ class Language:
 
     @contextmanager
     def released(self) -> Iterator[None]:
-        """Let other commands in while a slow step (speech analysis) runs; the lock is taken again after."""
         handle = self._handle
         if handle is None:
             yield
@@ -246,7 +242,6 @@ class Language:
 
 
 class Learner:
-    """The data directory of one person."""
 
     def __init__(self, root: Path) -> None:
         self.root = root
@@ -268,7 +263,6 @@ class Learner:
 
     @property
     def zone(self) -> tuple[str, str]:
-        """(zone name, source) of the learner's day right now; asked once per run. See `clock.current_zone`."""
         if self._zone is None:
             self._zone = clock.current_zone(self.config)
         return self._zone
@@ -303,7 +297,6 @@ class Learner:
 
 
 def resolve_root(data: str | None, learner: str | None) -> Path:
-    """`--data DIR`, else `$PRACTICE_DATA`, else `$PRACTICE_ROOT/<learner>` (`--learner` or `$PRACTICE_LEARNER`)."""
     chosen = data or os.environ.get("PRACTICE_DATA")
     if chosen:
         return Path(chosen).expanduser()

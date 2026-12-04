@@ -71,7 +71,7 @@ def test_lesson_done_leaves_cards_due_tomorrow_and_moves_on(zh, run, monkeypatch
     _, session = run("session", "start", data=zh)
     assert session["plan"]["items"][0]["new_cards"], "new words become cards when the session starts"
     _, done = run("lesson", "done", "--minutes", "6", data=zh)
-    assert done["cards_added"] == 5  # hear + say, dictate, two picks, hear
+    assert done["cards_added"] == 5
     _, again = run("lesson", "done", "zh.greet.1", data=zh)
     assert again["cards_added"] == 0, "cards are never duplicated"
     _, due_today = run("review", "due", data=zh)
@@ -215,7 +215,7 @@ def test_points_for_a_dreaded_foundations_session_follow_the_existing_rules(tmp_
     run("session", "start", data=root)
     run("lesson", "done", "--minutes", "6", data=root)
     _, done = run("session", "finish", data=root)
-    assert done["points"]["points"] == 3 and done["points"]["parts"]["multiplier"] == 1.5  # 5*6/15=2, x1.5
+    assert done["points"]["points"] == 3 and done["points"]["parts"]["multiplier"] == 1.5
     run("session", "start", "--lesson", "fr.numbers-1.1", data=root)
     _, tiny = run("session", "finish", "--minutes", "0.5", data=root)
     assert tiny["points"]["points"] >= 2, "any real activity earns the minimum"

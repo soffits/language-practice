@@ -1,4 +1,3 @@
-"""The error log: what went wrong, where, how often. Every error with a usable correction becomes a review card."""
 from __future__ import annotations
 
 from collections import defaultdict
@@ -35,7 +34,6 @@ def _same(row: dict[str, Any], error: dict[str, Any], attempt_id: str) -> bool:
 
 def record(language: Language, attempt: dict[str, Any], raw_errors: list[dict[str, Any]],
            now: datetime, source: str = "assistant") -> dict[str, Any]:
-    """Log errors for an attempt and put their cards on the deck. Repeating the same call changes nothing."""
     existing = read_jsonl(language.errors_path)
     deck = deckmod.Deck(language)
     rows, new_cards, recurring = [], [], []
@@ -64,7 +62,6 @@ def record(language: Language, attempt: dict[str, Any], raw_errors: list[dict[st
 
 def record_sound_patterns(language: Language, attempt: dict[str, Any], patterns: list[dict[str, Any]],
                           now: datetime) -> dict[str, Any]:
-    """Repeated wrong sounds from speech-check: logged as errors, with a say-it card for each new sound."""
     existing = read_jsonl(language.errors_path)
     deck = deckmod.Deck(language)
     rows, new_cards, recurring = [], [], []
@@ -86,7 +83,6 @@ def record_sound_patterns(language: Language, attempt: dict[str, Any], patterns:
 
 
 def summary(errors: list[dict[str, Any]], min_repeat: int = 2) -> dict[str, Any]:
-    """Totals per category and the patterns that keep coming back (two or more attempts)."""
     by_category: dict[str, int] = defaultdict(int)
     groups: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for row in errors:

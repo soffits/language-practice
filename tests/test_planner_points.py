@@ -52,9 +52,9 @@ def test_points_follow_minutes_and_kinds_of_work():
     assert points.compute(cfg, False, 15, 0, 0, 0)["points"] == 5
     assert points.compute(cfg, False, 15, 1, 0, 0)["points"] == 8
     assert points.compute(cfg, False, 15, 0, 0, 10)["points"] == 7
-    assert points.compute(cfg, False, 90, 5, 3, 40)["points"] == 20  # session cap
+    assert points.compute(cfg, False, 90, 5, 3, 40)["points"] == 20
     assert points.compute(cfg, False, 0, 0, 0, 0)["points"] == 0
-    assert points.compute(cfg, False, 3, 0, 0, 1)["points"] == 2  # the start counts
+    assert points.compute(cfg, False, 3, 0, 0, 1)["points"] == 2
 
 
 def test_dreaded_language_earns_more_for_smaller_steps():
@@ -78,7 +78,7 @@ def test_points_ignore_levels_estimates_and_errors(learner_dir, run, fake_ledger
         run(*args)
         _, done = run("session", "finish", session["id"], "--minutes", "15")
         totals.append(done["points"]["points"])
-    assert totals[0] == totals[1] == 8  # 5 for 15 minutes + 3 for a full essay
+    assert totals[0] == totals[1] == 8
 
 
 def test_essay_bonus_needs_a_real_essay_not_a_stub(learner_dir, run):

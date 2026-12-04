@@ -1,8 +1,3 @@
-"""Points for doing, never for scores: minutes of focused work, kinds of task done, due cards reviewed.
-
-The ledger is an external command (rewards.command in learner.json); it keeps the books, this module only
-says how many points a finished session is worth and asks it to record them once per session id.
-"""
 from __future__ import annotations
 
 import json
@@ -22,7 +17,6 @@ def language_name(code: str) -> str:
 
 def compute(settings: dict[str, Any], dreaded: bool, focused_minutes: float, voice_attempts: int,
             full_writing_attempts: int, cards_reviewed: int) -> dict[str, Any]:
-    """Only counts and minutes go in: no level, score, estimate or error count can change the result."""
     base = settings["per_15_minutes"] * focused_minutes / 15
     voice = settings["voice_bonus"] * min(voice_attempts, settings["voice_bonus_max"])
     essay = settings["essay_bonus"] * min(full_writing_attempts, settings["essay_bonus_max"])

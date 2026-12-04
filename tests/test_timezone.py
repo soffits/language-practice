@@ -1,4 +1,3 @@
-"""The zone a learner's day follows: the stored one, a command that says where the person is, or a pinned value."""
 import json
 import sys
 
@@ -20,7 +19,7 @@ def test_a_tz_command_names_the_zone_and_the_stored_one_stays_untouched(learner_
     code, out = run("tz")
     assert code == 0 and out == {"timezone": "Asia/Shanghai", "source": "tz_command", "stored": "America/New_York"}
     assert Learner(learner_dir).config["timezone"] == "America/New_York"
-    run("config", "set", "points.cap", "21")  # saving the config never writes the zone it found
+    run("config", "set", "points.cap", "21")
     assert Learner(learner_dir).config["timezone"] == "America/New_York"
 
 
@@ -51,7 +50,7 @@ def test_status_and_due_cards_count_the_day_of_the_zone_the_person_is_in(learner
     run("attempt", "add", "--task", "celpip.writing.1", "--text", "x " * 30, "--errors", str(errors))
     deck = Learner(learner_dir).language("en").dir / "deck.jsonl"
     cards = [json.loads(line) for line in deck.read_text().splitlines()]
-    cards[0]["fsrs"]["due"] = "2026-11-18T03:00:00+00:00"  # 22:00 on the 17th in New York, 11:00 on the 18th in Shanghai
+    cards[0]["fsrs"]["due"] = "2026-11-18T03:00:00+00:00"
     deck.write_text("".join(json.dumps(card) + "\n" for card in cards))
     assert run("review", "stats")[1]["due_today"] == 1
     run("config", "set", "tz_command", json.dumps(prints("Asia/Shanghai")))

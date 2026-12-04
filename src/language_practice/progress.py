@@ -1,4 +1,3 @@
-"""Progress per skill over time, recurring errors, speaking signals, and the facts a points ledger may build trophies on."""
 from __future__ import annotations
 
 from collections import defaultdict
@@ -25,7 +24,6 @@ def _mean(values: list[float]) -> float:
 
 
 def trend(points: list[tuple[str, float, str | None]]) -> dict[str, Any]:
-    """Latest three values against the three before; 'insufficient' until there are at least two attempts."""
     values = [v for _, v, _ in points]
     out: dict[str, Any] = {"n": len(values), "last": values[-1], "series": [{"ts": t, "value": v, "task": k} for t, v, k in points[-SERIES_LENGTH:]]}
     if len(values) < 2:
@@ -63,7 +61,6 @@ def skill_progress(attempts: list[dict[str, Any]], skill: str, now: datetime, tz
 
 
 def sound_history(attempts: list[dict[str, Any]], errors: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """For every wrong sound speech-check flagged as repeated: how often, and how many analysed speaking sessions since."""
     analysed = [a for a in attempts if a["kind"] == "voice" and a.get("speech", {}).get("status") == "ok"]
     order: list[str] = []
     for attempt in analysed:
@@ -119,7 +116,6 @@ def progress(language: Language, now: datetime) -> dict[str, Any]:
 
 
 def facts(learner_root_language: list[Language], now: datetime) -> dict[str, Any]:
-    """Flat counters and streaks, one block per language: see docs/facts.md. Only grows; nothing here can be lost."""
     out: dict[str, Any] = {}
     for language in learner_root_language:
         profile, config = language.profile(), language.learner.config

@@ -1,4 +1,3 @@
-"""A practice session: a plan, the attempts and reviews done under it, and the points it earned."""
 from __future__ import annotations
 
 from datetime import datetime
@@ -43,7 +42,6 @@ def explicit_plan(language: Language, task_ids: list[str], review: int | None, n
 
 
 def introduce_new_words(language: Language, plan: dict[str, Any], now: datetime) -> None:
-    """The review item's new words become cards when the session starts, so they are due and their audio is ready."""
     item = next((i for i in plan["items"] if i["kind"] == "review" and i.get("new")), None)
     if item:
         profile = language.profile()
@@ -63,7 +61,6 @@ def start(language: Language, now: datetime, minutes: int | None = None, focus: 
 
 
 def view(language: Language, session: dict[str, Any]) -> dict[str, Any]:
-    """The session with live progress per plan item, derived from the attempts and reviews filed under it."""
     attempts = [a for a in language.attempts() if a.get("session") == session["id"]]
     graded = [r for r in read_jsonl(language.reviews_path) if r.get("session") == session["id"]]
     items = []
@@ -131,7 +128,6 @@ def finish(language: Language, session_id: str, now: datetime, focused_minutes: 
 
 
 def set_prompt(language: Language, session_id: str, item_id: str, text: str) -> dict[str, Any]:
-    """Attach the tutor's prompt text to a task item of an open session, so a page or the learner can see it. Empty text removes it."""
     session = language.session(session_id)
     if session["status"] != "open":
         raise PracticeError(f"session is {session['status']}; prompts go on open sessions")
@@ -157,7 +153,6 @@ def retry_points(language: Language, session_id: str) -> dict[str, Any]:
 
 
 def reopen(language: Language, session_id: str) -> dict[str, Any]:
-    """Back to open: takes the points back from the ledger (by source), so a finish can be redone honestly."""
     session = language.session(session_id)
     if session["status"] != "finished":
         raise PracticeError("session is not finished")

@@ -1,7 +1,3 @@
-"""The one-call views: `overview` answers what separate status, plan and session calls would, and `progress --recent`
-adds the facts and the latest sessions and attempts in full."""
-
-
 def test_overview_without_a_session_is_status_and_plan(learner_dir, run):
     _, overview = run("overview")
     _, status = run("status")

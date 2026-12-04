@@ -1,5 +1,3 @@
-"""Foundations: lessons for a learner who cannot yet use exam tasks. Which lesson is next, what was done, the cards a
-lesson leaves in the deck, and when the learner moves on to exam tasks. All derived from the files."""
 from __future__ import annotations
 
 from datetime import datetime, timedelta
@@ -21,7 +19,6 @@ def config(profile: dict[str, Any]) -> dict[str, Any] | None:
 
 
 def explain_languages(profile: dict[str, Any], track: dict[str, Any] | None = None) -> list[str]:
-    """Languages to read explanations in: the learner's choice first, then the track's own order (lessons carry it)."""
     chosen = (config(profile) or {}).get("explain")
     own = list((track or {}).get("explain") or (track or {}).get("explain_languages") or [])
     return [chosen, *own] if chosen else (own or ["en"])
@@ -37,7 +34,6 @@ def lesson_tracks(profile: dict[str, Any], all_tracks: dict[str, dict[str, Any]]
 
 
 def status(language: Language, profile: dict[str, Any], all_tracks: dict[str, dict[str, Any]]) -> dict[str, Any] | None:
-    """Where the learner is in the foundations lessons; None when this language has none configured."""
     settings = config(profile)
     if not settings:
         return None
@@ -66,7 +62,6 @@ def next_lesson(language: Language, profile: dict[str, Any], all_tracks: dict[st
 
 
 def lesson_texts(lesson: dict[str, Any]) -> list[tuple[str, bool]]:
-    """Every clip a lesson needs: each spoken text at normal speed, and slow when the item asks for it (default yes)."""
     wanted: list[tuple[str, bool]] = []
     for item in lesson["items"]:
         for text in trackmod.spoken(item):
@@ -103,7 +98,6 @@ def _key(*parts: str) -> str:
 
 
 def cards_for(lesson: dict[str, Any], now: datetime, due: datetime) -> list[dict[str, Any]]:
-    """The deck cards a lesson leaves behind: one per item and drill (two for a minimal pair)."""
     cards = []
     for item in lesson["items"]:
         for mode in item.get("drill", []):
@@ -126,7 +120,6 @@ def cards_for(lesson: dict[str, Any], now: datetime, due: datetime) -> list[dict
 
 
 def finish_lesson(language: Language, lesson: dict[str, Any], now: datetime, session: str | None, minutes: float | None) -> dict[str, Any]:
-    """Record a lesson as done and put its cards in the deck, due from the next local day."""
     tz = language.learner.timezone
     due = clock.end_of_local_day(now, tz)
     with language.lock():

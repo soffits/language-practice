@@ -1,14 +1,13 @@
-"""Text helpers that work for any script: accented Latin, CJK, mixed text."""
 from __future__ import annotations
 
 import re
 import unicodedata
 
 _CJK = (
-    (0x3040, 0x30FF),  # kana
+    (0x3040, 0x30FF),
     (0x3400, 0x4DBF),
     (0x4E00, 0x9FFF),
-    (0xAC00, 0xD7AF),  # hangul syllables
+    (0xAC00, 0xD7AF),
     (0xF900, 0xFAFF),
     (0x20000, 0x2FA1F),
 )
@@ -25,7 +24,6 @@ def is_cjk(char: str) -> bool:
 
 
 def count_units(text: str) -> int:
-    """Words for space-separated scripts, characters for CJK: the unit exams count length in."""
     total = 0
     for chunk in _WORD.findall(nfc(text)):
         cjk = sum(1 for ch in chunk if is_cjk(ch))
@@ -34,7 +32,6 @@ def count_units(text: str) -> int:
 
 
 def normalize(text: str) -> str:
-    """Comparison key: NFC, case-folded, single spaces, edge punctuation dropped. Accents are kept."""
     value = " ".join(nfc(text).casefold().split())
     start, end = 0, len(value)
     while start < end and unicodedata.category(value[start]).startswith("P"):
@@ -45,7 +42,6 @@ def normalize(text: str) -> str:
 
 
 def find_span(sentence: str, answer: str) -> tuple[int, int] | None:
-    """Locate `answer` inside `sentence` as a whole word or phrase (any substring for CJK)."""
     sentence, answer = nfc(sentence), nfc(answer)
     if not answer:
         return None
@@ -61,7 +57,6 @@ def find_span(sentence: str, answer: str) -> tuple[int, int] | None:
 
 
 def make_cloze(sentence: str, answer: str, number: int = 1) -> str | None:
-    """Anki-style cloze: the answer replaced by {{c1::answer}}. None when it is not in the sentence."""
     span = find_span(sentence, answer)
     if span is None:
         return None
@@ -85,8 +80,6 @@ def cloze_back(text: str) -> str:
 
 
 def minimal_change(wrong: str, right: str) -> tuple[str, str]:
-    """Strip what both versions share at the start and end, so a card tests only what changed
-    ("people who has" / "people who have" -> "has" / "have"). Words for spaced scripts, characters for CJK."""
     wrong, right = nfc(wrong), nfc(right)
     spaced = not any(is_cjk(ch) for ch in wrong + right)
     a, b = (wrong.split(), right.split()) if spaced else (list(wrong), list(right))

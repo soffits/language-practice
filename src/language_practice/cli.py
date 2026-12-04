@@ -1,4 +1,3 @@
-"""`practice`: command line for the planner, attempts, error log, review deck, progress and facts."""
 from __future__ import annotations
 
 import argparse
@@ -31,11 +30,9 @@ def read_text_arg(inline: str | None, path: str | None) -> str | None:
 
 def open_language(args: argparse.Namespace) -> tuple[Learner, Language]:
     learner = Learner(resolve_root(args.data, args.learner))
-    learner.config  # fails with a clear message when nothing was set up
+    learner.config
     return learner, learner.resolve_language(args.lang)
 
-
-# ---- init, config, formats ---------------------------------------------------------------------------------------
 
 def cmd_init(args: argparse.Namespace) -> Any:
     learner = Learner(resolve_root(args.data, args.learner))
@@ -118,8 +115,6 @@ def cmd_formats(args: argparse.Namespace) -> Any:
     return {"exams": [{k: e[k] for k in ("exam", "name", "lang", "scale")} | {"tasks": len(e["tasks"])} for e in exams.values()],
             "categories": formats.categories()}
 
-
-# ---- tracks, lessons, audio, words, readings ----------------------------------------------------------------------
 
 def _tracks(args: argparse.Namespace) -> dict[str, dict[str, Any]]:
     root = resolve_root(args.data, args.learner) if (args.data or args.learner) else None
@@ -247,8 +242,6 @@ def cmd_reading(args: argparse.Namespace) -> Any:
                                     source=args.source, new_words=[w for w in (args.new_words or "").split(",") if w.strip()])
 
 
-# ---- planning and sessions ----------------------------------------------------------------------------------------
-
 def cmd_tz(args: argparse.Namespace) -> Any:
     learner = Learner(resolve_root(args.data, args.learner))
     name, source = learner.zone
@@ -274,8 +267,6 @@ def status_of(learner: Learner, language: Language, now: datetime) -> dict[str, 
 
 
 def cmd_overview(args: argparse.Namespace) -> Any:
-    """Where the learner is now, in one answer: their languages, the status of one, and its open session with the
-    attempts in it, or today's plan when no session is open."""
     learner = Learner(resolve_root(args.data, args.learner))
     learner.config
     languages = learner.languages()
@@ -350,8 +341,6 @@ def _only_open(language: Language) -> str:
     return opened[0]
 
 
-# ---- attempts ------------------------------------------------------------------------------------------------------
-
 def cmd_attempt(args: argparse.Namespace) -> Any:
     learner, language = open_language(args)
     now = clock.now()
@@ -380,8 +369,6 @@ def cmd_attempt(args: argparse.Namespace) -> Any:
             lesson_items=[i for i in (args.lesson_item or "").split(",") if i])
         return render.attempt_result(language, result["attempt"], result["errors"])
 
-
-# ---- review, cards, errors, progress -------------------------------------------------------------------------------
 
 def cmd_review(args: argparse.Namespace) -> Any:
     learner, language = open_language(args)
@@ -474,8 +461,6 @@ def cmd_facts(args: argparse.Namespace) -> Any:
     codes = [args.lang.lower()] if args.lang else learner.languages()
     return progressmod.facts([learner.language(c) for c in codes], clock.now())
 
-
-# ---- parser --------------------------------------------------------------------------------------------------------
 
 def common() -> argparse.ArgumentParser:
     parent = argparse.ArgumentParser(add_help=False)
