@@ -170,7 +170,7 @@ failed. Exam files carry their own language.
 ## Not built, on purpose
 
 Anki export (cards already use Anki cloze markup), FSRS parameter optimisation, generating exam prompts or
-listening audio (the assistant supplies them), a Web page inside this tool (the DSH page [soffits/dsh-practice](https://github.com/soffits/dsh-practice) reads the JSON commands), and any
+listening audio (the assistant supplies them), a Web page inside this tool (the DSH page [soffits/dsh-practice](https://github.com/soffits/dsh-practice), archived in December 2026, read the JSON commands), and any
 scoring of language (the assistant's estimates are stored as ranges for the record only).
 
 
